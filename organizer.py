@@ -4,7 +4,7 @@ import shutil
 
 folder = Path("test_folder")
 
-categories = { #กำหนดว่าไฟล์ไหนอยู่ใน Folder อะไร
+CATEGORIES = { #กำหนดว่าไฟล์ไหนอยู่ใน Folder อะไร
     ".jpg": "Images",
     ".png": "Images",
     ".jpeg": "Images",
@@ -18,6 +18,44 @@ categories = { #กำหนดว่าไฟล์ไหนอยู่ใน 
     ".docx": "Documents"
 }
 
+def main():
+  path = input("Folder: ")
+
+  if not folder.exists() and not folder.is_dir():
+    print("not found")
+    return
+
+  while True:
+    print("1. Organize")
+    print("2. Undo")
+    print("3. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+      organize(Path(path))
+
+    elif choice == "2":
+      undo(Path(path))
+
+    elif choice == "3":
+      print("Exiting...")
+      break
+    else :
+      print("Invalid choice. Please try again.")
+
+
+def undo(folder):
+  for file in folder.iterdir():
+      if file.is_dir(): #ถ้าเจอ folder 
+        for sub_file in file.iterdir(): #เข้าไปใน folder นั้นๆ
+            shutil.move(sub_file, folder) #ย้ายไฟล์กลับไปยัง Folder เดิม
+            print(f"Moved {sub_file.name} -> {folder.name}") #แสดงชื่อไฟล์ที่ย้ายกลับไปยัง Folder ไหน
+        file.rmdir() #ลบ Folder ที่ว่างเปล่า
+        print(f"Removed folder: {file.name}") #แสดงชื่อ Folder ที่ถูกลบ
+
+
+
 def organize(folder):
   count = 0
   for file in folder.iterdir():
@@ -26,7 +64,7 @@ def organize(folder):
 
     extension = file.suffix #นามสกุลไฟล์
 
-    folder_name = categories.get(extension, "Others") #ส่ง key ไป เอา value ของ key นั้นๆ ถ้าไม่มี key ให้เป็น Others
+    folder_name = CATEGORIES.get(extension, "Others") #ส่ง key ไป เอา value ของ key นั้นๆ ถ้าไม่มี key ให้เป็น Others
 
     destination = folder / folder_name # สร้าง Path ของ Folder ที่จะย้ายไฟล์ไป
     destination.mkdir(exist_ok=True) # exist_ok=True ถ้ามีอยู่แล้ว ไม่ต้อง Error
@@ -51,5 +89,4 @@ def organize(folder):
 
 
 if __name__ == "__main__":
-  path = input("Folder: ")
-  organize(Path(path)) #เรียกใช้ฟังก์ชัน organize โดยส่ง Path ของ Folder ที่ต้องการจัดระเบียบ
+    main()
